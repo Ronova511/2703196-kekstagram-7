@@ -1,8 +1,6 @@
 import { generatePhotos } from './data.js';
-
-generatePhotos();
-
 import { renderThumbnails } from './thumbnails.js';
+import './form.js';
 
 const photos = generatePhotos();
 renderThumbnails(photos);
