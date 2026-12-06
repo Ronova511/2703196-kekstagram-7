@@ -1,24 +1,44 @@
+const COMMENTS_PER_PORTION = 5;
+
 const bigPictureElement = document.querySelector('.big-picture');
 const closeButton = bigPictureElement.querySelector('.big-picture__cancel');
 const commentsList = bigPictureElement.querySelector('.social__comments');
 const commentTemplate = commentsList.querySelector('.social__comment');
+const commentCountBlock = bigPictureElement.querySelector('.social__comment-count');
+const commentsLoaderButton = bigPictureElement.querySelector('.comments-loader');
+
+let commentsShown = 0;
+let currentComments = [];
 
 const isEscapeKey = (evt) => evt.key === 'Escape';
 
-const renderComments = (comments) => {
-  commentsList.innerHTML = '';
-  const fragment = document.createDocumentFragment();
+const createCommentElement = ({ avatar, name, message }) => {
+  const comment = commentTemplate.cloneNode(true);
+  const avatarImage = comment.querySelector('.social__picture');
+  avatarImage.src = avatar;
+  avatarImage.alt = name;
+  comment.querySelector('.social__text').textContent = message;
+  return comment;
+};
 
-  comments.forEach(({ avatar, name, message }) => {
-    const comment = commentTemplate.cloneNode(true);
-    const avatarImage = comment.querySelector('.social__picture');
-    avatarImage.src = avatar;
-    avatarImage.alt = name;
-    comment.querySelector('.social__text').textContent = message;
-    fragment.appendChild(comment);
+const renderMoreComments = () => {
+  const fragment = document.createDocumentFragment();
+  const nextComments = currentComments.slice(commentsShown, commentsShown + COMMENTS_PER_PORTION);
+
+  nextComments.forEach((comment) => {
+    fragment.appendChild(createCommentElement(comment));
   });
 
   commentsList.appendChild(fragment);
+  commentsShown += nextComments.length;
+
+  commentCountBlock.innerHTML = `${commentsShown} из <span class="comments-count">${currentComments.length}</span> комментариев`;
+
+  if (commentsShown >= currentComments.length) {
+    commentsLoaderButton.classList.add('hidden');
+  } else {
+    commentsLoaderButton.classList.remove('hidden');
+  }
 };
 
 const onDocumentKeydown = (evt) => {
@@ -34,13 +54,14 @@ function openBigPicture({ url, description, likes, comments }) {
   image.alt = description;
 
   bigPictureElement.querySelector('.likes-count').textContent = likes;
-  bigPictureElement.querySelector('.comments-count').textContent = comments.length;
   bigPictureElement.querySelector('.social__caption').textContent = description;
 
-  renderComments(comments);
+  commentsList.innerHTML = '';
+  commentsShown = 0;
+  currentComments = comments;
 
-  bigPictureElement.querySelector('.social__comment-count').classList.add('hidden');
-  bigPictureElement.querySelector('.comments-loader').classList.add('hidden');
+  commentCountBlock.classList.remove('hidden');
+  renderMoreComments();
 
   bigPictureElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
@@ -55,6 +76,10 @@ function closeBigPicture() {
 
 closeButton.addEventListener('click', () => {
   closeBigPicture();
+});
+
+commentsLoaderButton.addEventListener('click', () => {
+  renderMoreComments();
 });
 
 export { openBigPicture };
