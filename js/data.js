@@ -40,7 +40,7 @@ const createComment = () => {
   return {
     id: commentIdCounter++,
     avatar: `img/avatar-${getRandomInteger(1, 6)}.svg`,
-    message: messageSentences,
+    message: messageSentences.join(' '),
     name: getRandomArrayElement(NAMES),
   };
 };
