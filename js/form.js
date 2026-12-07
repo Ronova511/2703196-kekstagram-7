@@ -1,3 +1,6 @@
+import { resetScale } from './scale.js';
+import { resetEffects } from './effects.js';
+
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
@@ -66,6 +69,8 @@ function openModal() {
 
 function closeModal() {
   form.reset();
+  resetEffects();
+  resetScale();
   pristine.reset();
   overlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
