@@ -1,5 +1,8 @@
 import { resetScale } from './scale.js';
 import { resetEffects } from './effects.js';
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage } from './messages.js';
+import { isEscapeKey } from './util.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -12,24 +15,23 @@ const ErrorText = {
   INVALID_COMMENT: `Длина комментария не может быть больше ${MAX_COMMENT_LENGTH} символов`,
 };
 
-const form = document.querySelector('.img-upload__form');
-const fileInput = form.querySelector('.img-upload__input');
-const overlay = form.querySelector('.img-upload__overlay');
-const cancelButton = form.querySelector('.img-upload__cancel');
-const hashtagInput = form.querySelector('.text__hashtags');
-const commentInput = form.querySelector('.text__description');
+const formElement = document.querySelector('.img-upload__form');
+const fileInputElement = formElement.querySelector('.img-upload__input');
+const overlayElement = formElement.querySelector('.img-upload__overlay');
+const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
+const hashtagInputElement = formElement.querySelector('.text__hashtags');
+const commentInputElement = formElement.querySelector('.text__description');
+const submitButtonElement = formElement.querySelector('.img-upload__submit');
 
-const pristine = new Pristine(form, {
+const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
   errorTextParent: 'img-upload__field-wrapper',
   errorTextClass: 'img-upload__field-wrapper--error',
 });
 
-const isEscapeKey = (evt) => evt.key === 'Escape';
-
 const isTextFieldFocused = () =>
-  document.activeElement === hashtagInput ||
-  document.activeElement === commentInput;
+  document.activeElement === hashtagInputElement ||
+  document.activeElement === commentInputElement;
 
 const normalizeTags = (tagString) => tagString
   .trim()
@@ -49,45 +51,76 @@ const hasUniqueTags = (value) => {
 // Проверка длины комментария
 const hasValidComment = (value) => value.length <= MAX_COMMENT_LENGTH;
 
-pristine.addValidator(hashtagInput, hasValidCount, ErrorText.INVALID_COUNT, 3, true);
-pristine.addValidator(hashtagInput, hasUniqueTags, ErrorText.NOT_UNIQUE, 2, true);
-pristine.addValidator(hashtagInput, hasValidTags, ErrorText.INVALID_PATTERN, 1, true);
-pristine.addValidator(commentInput, hasValidComment, ErrorText.INVALID_COMMENT);
+pristine.addValidator(hashtagInputElement, hasValidCount, ErrorText.INVALID_COUNT, 3, true);
+pristine.addValidator(hashtagInputElement, hasUniqueTags, ErrorText.NOT_UNIQUE, 2, true);
+pristine.addValidator(hashtagInputElement, hasValidTags, ErrorText.INVALID_PATTERN, 1, true);
+pristine.addValidator(commentInputElement, hasValidComment, ErrorText.INVALID_COMMENT);
+
+const setButtonsDisabled = (isDisabled) => {
+  submitButtonElement.disabled = isDisabled;
+  cancelButtonElement.disabled = isDisabled;
+};
 
 const onDocumentKeydown = (evt) => {
-  if (isEscapeKey(evt) && !isTextFieldFocused()) {
+  if (isEscapeKey(evt) && !isTextFieldFocused() && !submitButtonElement.disabled) {
     evt.preventDefault();
     closeModal();
   }
 };
 
-function openModal() {
-  overlay.classList.remove('hidden');
+const openModal = () => {
+  overlayElement.classList.remove('hidden');
   document.body.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
-}
+};
 
 function closeModal() {
-  form.reset();
+  formElement.reset();
   resetEffects();
   resetScale();
   pristine.reset();
-  overlay.classList.add('hidden');
+  overlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
   document.removeEventListener('keydown', onDocumentKeydown);
 }
 
-fileInput.addEventListener('change', () => {
-  openModal();
-});
-
-cancelButton.addEventListener('click', () => {
-  closeModal();
-});
-
-form.addEventListener('submit', (evt) => {
-  const isValid = pristine.validate();
-  if (!isValid) {
-    evt.preventDefault();
+const onFileInputChange = () => {
+  if (fileInputElement.files.length) {
+    openModal();
   }
-});
+};
+
+const onCancelButtonClick = (evt) => {
+  evt.preventDefault();
+
+  if (!submitButtonElement.disabled) {
+    closeModal();
+  }
+};
+
+const onFormSubmit = async (evt) => {
+  evt.preventDefault();
+
+  if (submitButtonElement.disabled || !pristine.validate()) {
+    return;
+  }
+
+  const formData = new FormData(formElement);
+  setButtonsDisabled(true);
+
+  try {
+    await sendData(formData);
+  } catch (err) {
+    showErrorMessage();
+    return;
+  } finally {
+    setButtonsDisabled(false);
+  }
+
+  closeModal();
+  showSuccessMessage();
+};
+
+fileInputElement.addEventListener('change', onFileInputChange);
+cancelButtonElement.addEventListener('click', onCancelButtonClick);
+formElement.addEventListener('submit', onFormSubmit);
