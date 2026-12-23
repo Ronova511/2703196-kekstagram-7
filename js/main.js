@@ -1,6 +1,8 @@
-import { generatePhotos } from './data.js';
+import { getData } from './api.js';
+import { showDataError } from './messages.js';
 import { renderThumbnails } from './thumbnails.js';
 import './form.js';
 
-const photos = generatePhotos();
-renderThumbnails(photos);
+getData()
+  .then(renderThumbnails)
+  .catch(showDataError);
