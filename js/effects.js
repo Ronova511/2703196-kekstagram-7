@@ -91,10 +91,10 @@ const onEffectsChange = (evt) => {
 };
 
 const onSliderUpdate = () => {
-  const sliderValue = Number(sliderElement.noUiSlider.get());
+  const sliderValue = sliderElement.noUiSlider.get();
 
   if (isDefault()) {
-    imageElement.style.filter = DEFAULT_EFFECT.style;
+    imageElement.style.filter = '';
     effectLevelElement.value = '';
   } else {
     imageElement.style.filter = `${chosenEffect.style}(${sliderValue}${chosenEffect.unit})`;
