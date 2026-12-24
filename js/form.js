@@ -3,6 +3,7 @@ import { resetEffects } from './effects.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './messages.js';
 import { isEscapeKey } from './util.js';
+import { renderPreview, resetPreview } from './preview.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -78,6 +79,7 @@ function closeModal() {
   formElement.reset();
   resetEffects();
   resetScale();
+  resetPreview();
   pristine.reset();
   overlayElement.classList.add('hidden');
   document.body.classList.remove('modal-open');
@@ -85,7 +87,10 @@ function closeModal() {
 }
 
 const onFileInputChange = () => {
-  if (fileInputElement.files.length) {
+  const file = fileInputElement.files[0];
+
+  if (file) {
+    renderPreview(file);
     openModal();
   }
 };
