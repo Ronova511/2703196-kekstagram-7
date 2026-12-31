@@ -119,7 +119,14 @@ noUiSlider.create(sliderElement, {
 
 hideSlider();
 
-effectsElement.addEventListener('change', onEffectsChange);
-sliderElement.noUiSlider.on('update', onSliderUpdate);
+const addEffectsHandlers = () => {
+  effectsElement.addEventListener('change', onEffectsChange);
+  sliderElement.noUiSlider.on('update.kekstagram', onSliderUpdate);
+};
 
-export { resetEffects };
+const removeEffectsHandlers = () => {
+  effectsElement.removeEventListener('change', onEffectsChange);
+  sliderElement.noUiSlider.off('update.kekstagram');
+};
+
+export { resetEffects, addEffectsHandlers, removeEffectsHandlers };

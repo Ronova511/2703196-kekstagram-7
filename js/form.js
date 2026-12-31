@@ -1,5 +1,5 @@
-import { resetScale } from './scale.js';
-import { resetEffects } from './effects.js';
+import { resetScale, addScaleHandlers, removeScaleHandlers } from './scale.js';
+import { resetEffects, addEffectsHandlers, removeEffectsHandlers } from './effects.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './messages.js';
 import { isEscapeKey } from './util.js';
@@ -37,7 +37,7 @@ const isTextFieldFocused = () =>
 const normalizeTags = (tagString) => tagString
   .trim()
   .split(' ')
-  .filter((tag) => Boolean(tag.length));
+  .filter((tag) => tag.length);
 
 // проверки хэш тэгов
 const hasValidTags = (value) => normalizeTags(value).every((tag) => VALID_SYMBOLS.test(tag));
@@ -66,32 +66,6 @@ const onDocumentKeydown = (evt) => {
   if (isEscapeKey(evt) && !isTextFieldFocused() && !submitButtonElement.disabled) {
     evt.preventDefault();
     closeModal();
-  }
-};
-
-const openModal = () => {
-  overlayElement.classList.remove('hidden');
-  document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-};
-
-function closeModal() {
-  formElement.reset();
-  resetEffects();
-  resetScale();
-  resetPreview();
-  pristine.reset();
-  overlayElement.classList.add('hidden');
-  document.body.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
-}
-
-const onFileInputChange = () => {
-  const file = fileInputElement.files[0];
-
-  if (file) {
-    renderPreview(file);
-    openModal();
   }
 };
 
@@ -126,6 +100,38 @@ const onFormSubmit = async (evt) => {
   showSuccessMessage();
 };
 
+const openModal = () => {
+  overlayElement.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  document.addEventListener('keydown', onDocumentKeydown);
+  cancelButtonElement.addEventListener('click', onCancelButtonClick);
+  formElement.addEventListener('submit', onFormSubmit);
+  addScaleHandlers();
+  addEffectsHandlers();
+};
+
+function closeModal() {
+  formElement.reset();
+  resetEffects();
+  resetScale();
+  resetPreview();
+  pristine.reset();
+  overlayElement.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  document.removeEventListener('keydown', onDocumentKeydown);
+  cancelButtonElement.removeEventListener('click', onCancelButtonClick);
+  formElement.removeEventListener('submit', onFormSubmit);
+  removeScaleHandlers();
+  removeEffectsHandlers();
+}
+
+const onFileInputChange = () => {
+  const file = fileInputElement.files[0];
+
+  if (file) {
+    renderPreview(file);
+    openModal();
+  }
+};
+
 fileInputElement.addEventListener('change', onFileInputChange);
-cancelButtonElement.addEventListener('click', onCancelButtonClick);
-formElement.addEventListener('submit', onFormSubmit);

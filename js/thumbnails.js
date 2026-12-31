@@ -1,39 +1,39 @@
 import { openBigPicture } from './big-picture.js';
 
-const picturesContainer = document.querySelector('.pictures');
-const pictureTemplate = document.querySelector('#picture')
+const picturesContainerElement = document.querySelector('.pictures');
+const pictureTemplateElement = document.querySelector('#picture')
   .content
   .querySelector('.picture');
 
 const createThumbnail = (photo) => {
   const { url, description, likes, comments } = photo;
-  const thumbnail = pictureTemplate.cloneNode(true);
+  const thumbnailElement = pictureTemplateElement.cloneNode(true);
 
-  const image = thumbnail.querySelector('.picture__img');
-  image.src = url;
-  image.alt = description;
+  const imageElement = thumbnailElement.querySelector('.picture__img');
+  imageElement.src = url;
+  imageElement.alt = description;
 
-  thumbnail.querySelector('.picture__likes').textContent = likes;
-  thumbnail.querySelector('.picture__comments').textContent = comments.length;
+  thumbnailElement.querySelector('.picture__likes').textContent = likes;
+  thumbnailElement.querySelector('.picture__comments').textContent = comments.length;
 
-  thumbnail.addEventListener('click', (evt) => {
+  thumbnailElement.addEventListener('click', (evt) => {
     evt.preventDefault();
     openBigPicture(photo);
   });
 
-  return thumbnail;
+  return thumbnailElement;
 };
 
 const renderThumbnails = (photos) => {
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
-    const thumbnail = createThumbnail(photo);
-    fragment.appendChild(thumbnail);
+    const thumbnailElement = createThumbnail(photo);
+    fragment.appendChild(thumbnailElement);
   });
 
-  picturesContainer.querySelectorAll('.picture').forEach((pictureElement) => pictureElement.remove());
-  picturesContainer.appendChild(fragment);
+  picturesContainerElement.querySelectorAll('.picture').forEach((pictureElement) => pictureElement.remove());
+  picturesContainerElement.appendChild(fragment);
 };
 
 export { renderThumbnails };
